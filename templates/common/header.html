@@ -317,7 +317,7 @@
           </li>
           <li class="nav-item">
             <a class="nav-link px-2 {% if request.resolver_match.namespace == 'blog' %}active{% endif %}"
-               href="#">Blog</a>
+               href="{% url 'blog:list' %}">Blog</a>
           </li>
           <li class="nav-item">
             <a class="nav-link px-2 {% if request.resolver_match.namespace == 'about' %}active{% endif %}"
@@ -332,12 +332,27 @@
         <ul class="navbar-nav ms-auto align-items-center">
           {% if request.user.is_authenticated %}
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ request.user.username }}</a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="#">Profile</a></li>
-              <li><a class="dropdown-item" href="#">My Articles</a></li>
+            <a class="nav-link dropdown-toggle fw-bold" href="#" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle me-1"></i>{{ request.user.first_name|default:request.user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width: 220px;">
+              
+              <!-- 1. 后台入口：只有管理员 (is_staff) 才显示 -->
+              {% if request.user.is_staff %}
+              <li><a class="dropdown-item fw-bold text-success" href="/admin/" target="_blank"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</a></li>
               <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item" href="{% url 'user:logout' %}">Logout</a></li>
+              {% endif %}
+              
+              <!-- 2. 客户常用功能 -->
+              <li><a class="dropdown-item" href="{% url 'inquiry:submit' %}"><i class="bi bi-file-earmark-plus me-2"></i>Request a New Quote</a></li>
+              <li><a class="dropdown-item" href="{% url 'user:my_inquiries' %}"><i class="bi bi-clock-history me-2"></i>My Inquiries</a></li>
+              <li><a class="dropdown-item" href="{% url 'user:profile' %}"><i class="bi bi-gear me-2"></i>My Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'user:password_change' %}"><i class="bi bi-key me-2"></i>Change Password</a></li>
+              
+              <li><hr class="dropdown-divider"></li>
+              
+              <!-- 3. 登出 -->
+              <li><a class="dropdown-item text-danger" href="{% url 'user:logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
             </ul>
           </li>
           {% else %}

@@ -45,6 +45,7 @@ urlpatterns = [
     path('case-studies/', CaseStudiesView.as_view(), name='case_studies'),
     path('terms/', TermsView.as_view(), name='terms'),
     path('privacy/', PrivacyView.as_view(), name='privacy'),
+    path('blog/', include('blog.urls')), # 把blog应用的urls.py文件包含进来，这样才能访问 /blog/ 下的路径
     path('ckeditor/', include('django_ckeditor_5.urls')),  # 挂载CKEditor5相关URL
     
     # 新增三个GEO优化URL

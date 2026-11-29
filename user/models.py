@@ -13,6 +13,9 @@ class Reguser(AbstractUser):
     不需要额外修改，因为 AbstractUser 自带 username
     注意：如果保留 username，需要确保其唯一性（默认就是唯一）
     """
+    # 【新增这一行】显式声明自增主键
+    id = models.AutoField(primary_key=True)
+    
     email = models.EmailField(unique=True, verbose_name="邮箱地址")   # 确保唯一
     USERNAME_FIELD = 'email'   # 登录时使用 email 字段
     REQUIRED_FIELDS = []       # 创建 superuser 时不需要额外字段

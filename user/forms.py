@@ -2,6 +2,9 @@ from django import forms  # 导入Django表单模块
 from django.core.exceptions import ValidationError  # 导入校验异常类
 from . import models  # 导入当前应用中的models模块
 from django_countries import countries  # 导入国家列表
+from .models import Reguser
+from django.contrib.auth.forms import PasswordResetForm
+from django.contrib.auth import get_user_model
 
 class RegForm(forms.Form):  # 定义一个继承自forms.Form的表单类RegForm
     email = forms.EmailField(  # 邮箱字段，EmailField自带邮箱格式校验
@@ -123,3 +126,23 @@ class RegForm(forms.Form):  # 定义一个继承自forms.Form的表单类RegForm
             self.add_error("email", ValidationError("This email has been registered"))  # 添加错误信息
         else:  # 如果不存在
             return input_email  # 返回该邮箱
+        
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Reguser
+        fields = ['first_name', 'last_name', 'mobile', 'country']
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'mobile': forms.TextInput(attrs={'class': 'form-control'}),
+            'country': forms.Select(attrs={'class': 'form-control'}),
+        }
+
+class CustomPasswordResetForm(PasswordResetForm):
+    def get_users(self, email):
+        """重写获取用户的方法，确保能拿到 pk"""
+        UserModel = get_user_model()
+        active_users = UserModel._default_manager.filter(
+            email__iexact=email, is_active=True
+        )
+        return (u for u in active_users if u.has_usable_password())

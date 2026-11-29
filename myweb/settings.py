@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'home',
     'django.contrib.sitemaps',
     'inquiry',
+    'blog',
 ]
 
 MIDDLEWARE = [

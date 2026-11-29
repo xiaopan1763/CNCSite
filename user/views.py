@@ -2,7 +2,11 @@ from django.shortcuts import render, redirect
 from django.contrib import auth
 from django.urls import reverse
 from . import models, forms
-
+from django.contrib.auth.models import Group 
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from .forms import ProfileForm
+from inquiry.models import Inquiry
 
 def register(request):
     if request.method == 'POST':
@@ -21,8 +25,14 @@ def register(request):
 
             data['username'] = username
             user_obj = models.Reguser.objects.create_user(
-                **data, is_staff=1, is_superuser=0
+                **data, is_staff=0, is_superuser=0
             )
+            # 【新增】把新注册的用户自动加入名为 'Customer' 的组
+            try:
+                customer_group = Group.objects.get(name='Customer')
+                user_obj.groups.add(customer_group)
+            except Group.DoesNotExist:
+                pass # 如果后台还没建这个组，就忽略
             auth.login(request, user_obj)
             return redirect(request.POST.get('next') or '/')
 
@@ -55,3 +65,23 @@ def logout(request):  # 登出视图函数
     auth.logout(request)  # logout清除当前用户的会话信息，变成未登录状态
     # 跳转到首页
     return redirect('/')  # 重定向到首页
+
+@login_required(login_url='/')
+def profile(request):
+    user = request.user
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, instance=user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Your profile has been updated successfully.")
+            return redirect('user:profile')
+    else:
+        form = ProfileForm(instance=user)
+    
+    return render(request, 'user/profile.html', {'form': form})
+
+@login_required(login_url='/')
+def my_inquiries(request):
+    # 只获取当前登录用户提交的询盘，按时间倒序
+    inquiries = Inquiry.objects.filter(user=request.user).order_by('-created_at')
+    return render(request, 'user/my_inquiries.html', {'inquiries': inquiries})

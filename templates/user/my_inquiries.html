@@ -1,0 +1,86 @@
+{% extends 'common/base.html' %}
+{% load static %}
+
+{% block page_title %}My Inquiries | Forest Machining{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/capability.css' %}?v={% now 'U' %}" rel="stylesheet">
+<style>
+  .private-page { min-height: 70vh; }
+  .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+  .status-pending { background: #fff3cd; color: #856404; }
+  .status-processed { background: #d4edda; color: #155724; }
+</style>
+{% endblock %}
+
+{% block content %}
+<meta name="robots" content="noindex, nofollow">
+
+<main class="bg-light py-5 private-page">
+  <div class="container px-4 px-lg-5">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold mb-0" style="color: #1A2F4C;">My Inquiries</h2>
+      <a href="{% url 'inquiry:submit' %}" class="btn btn-warning fw-bold" style="color: #1A2F4C;">
+        <i class="bi bi-plus-lg me-1"></i> New Quote Request
+      </a>
+    </div>
+
+    {% if inquiries %}
+      <div class="row g-4">
+        {% for inquiry in inquiries %}
+        <div class="col-12">
+          <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+            <div class="card-body p-4">
+              
+              <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                <div>
+                  <h5 class="fw-bold mb-1" style="color: #1A2F4C;">
+                    {{ inquiry.service_type|default:"General Inquiry" }}
+                  </h5>
+                  <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i> Submitted on {{ inquiry.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div>
+                  {% if inquiry.is_processed %}
+                    <span class="status-badge status-processed"><i class="bi bi-check2-circle me-1"></i> Quoted / Processed</span>
+                  {% else %}
+                    <span class="status-badge status-pending"><i class="bi bi-hourglass-split me-1"></i> Under Review</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-8">
+                  <p class="text-muted small mb-2"><strong>Project Details:</strong></p>
+                  <p class="mb-0" style="font-size: 0.95rem;">{{ inquiry.message }}</p>
+                </div>
+                <div class="col-md-4 border-start-md">
+                  <p class="text-muted small mb-2"><strong>Attached File:</strong></p>
+                  {% if inquiry.cad_file %}
+                    <a href="{{ inquiry.cad_file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                      <i class="bi bi-download me-1"></i> Download File
+                    </a>
+                  {% else %}
+                    <span class="text-muted small">No file attached</span>
+                  {% endif %}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <!-- 没有询盘时的空状态 -->
+      <div class="text-center py-5 bg-white rounded shadow-sm">
+        <i class="bi bi-inbox text-muted mb-3" style="font-size: 5rem; opacity: 0.3;"></i>
+        <h4 class="fw-bold text-muted">No inquiries found</h4>
+        <p class="text-muted mb-4">You haven't submitted any quote requests yet.</p>
+        <a href="{% url 'inquiry:submit' %}" class="btn btn-outline-secondary px-4">Start Your First Project</a>
+      </div>
+    {% endif %}
+
+  </div>
+</main>
+{% endblock %}

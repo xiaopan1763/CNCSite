@@ -1,0 +1,56 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block body_class %}{% if not form.errors %}login{% endif %}{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated and not user.is_staff %}
+    <!-- 【核心修改】定制化英文提示语 -->
+    <div style="margin-bottom: 30px; padding: 20px; background: #fff; border-left: 4px solid #ba2121; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <p style="color: #ba2121; font-size: 15px; font-weight: 600; margin: 0; line-height: 1.6;">
+            <i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i>
+            You are currently logged in as a customer, which does not have access to this page. Please contact customer service for further assistance.
+        </p>
+    </div>
+
+    <!-- 【新增】操作按钮组 -->
+    <div style="display: flex; gap: 15px; justify-content: flex-start; margin-top: 20px;">
+        <!-- 跳转到询盘表单 -->
+        <a href="{% url 'inquiry:submit' %}" style="display: inline-block; padding: 10px 24px; background: #f5a623; color: #fff; font-weight: bold; text-decoration: none; border-radius: 4px; transition: background 0.3s;">
+            Request a Quote
+        </a>
+        
+        <!-- 登出按钮：改为直接跳转前端登出路由，保证 100% 生效 -->
+        <a href="{% url 'user:logout' %}" style="display: inline-block; padding: 10px 24px; background: #417690; color: white; font-weight: bold; text-decoration: none; border-radius: 4px; transition: background 0.3s;">
+            Log out
+        </a>
+    </div>
+{% else %}
+    <!-- 原有登录表单（防止影响超级管理员正常的登录界面） -->
+    {% if form.errors and not form.non_field_errors %}
+        <p class="errornote">{% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}</p>
+    {% endif %}
+    <div id="content-main">
+        <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}
+          <div class="form-row">
+            {{ form.username.errors }}
+            {{ form.username.label_tag }} {{ form.username }}
+          </div>
+          <div class="form-row">
+            {{ form.password.errors }}
+            {{ form.password.label_tag }} {{ form.password }}
+            <input type="hidden" name="next" value="{{ next }}">
+          </div>
+          {% url 'admin_password_reset' as password_reset_url %}
+          {% if password_reset_url %}
+          <div class="password-reset-link">
+            <a href="{{ password_reset_url }}">{% translate 'Forgotten your password or username?' %}</a>
+          </div>
+          {% endif %}
+          <div class="submit-row">
+            <input type="submit" value="{% translate 'Log in' %}">
+          </div>
+        </form>
+    </div>
+{% endif %}
+{% endblock %}
